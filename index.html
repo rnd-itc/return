@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כשחוזרים</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;700;900&family=Heebo:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --t:#0ab5aa;  --td:#047a75;
+  --p:#e8559a;  --pd:#a0185c;
+  --tk:#93c5fd; --kd:#1e3a5f;
+  --bg1:#eaf5fb; --bg2:#f0f7ea;
+  --paper:#ffffff;
+  --border:#b8dde8;
+  --ink:#0a1520; --ink2:#1a2838; --ink3:#5a7888;
+}
+html,body{min-height:100vh;background:linear-gradient(155deg,var(--bg1) 0%,var(--bg2) 100%);color:var(--ink);font-family:'Heebo',sans-serif;direction:rtl;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+
+.sc{display:none;flex-direction:column;min-height:100vh;position:relative;z-index:1;padding-bottom:52px}
+.sc.on{display:flex}
+
+/* ── COVER ── */
+.cover{min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(160deg,var(--kd) 0%,#2a6070 55%,var(--t) 100%);position:relative;overflow:hidden}
+.cv-blob1{position:absolute;top:-60px;right:-60px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(147,197,253,.15) 0%,transparent 65%)}
+.cv-blob2{position:absolute;bottom:-40px;left:-40px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(10,181,170,.18) 0%,transparent 65%)}
+.cv-top{padding:44px 26px 0;position:relative;z-index:1}
+.cv-org{font-size:.78rem;font-weight:700;color:rgba(147,197,253,.55);letter-spacing:.14em}
+.cv-mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 26px;position:relative;z-index:1}
+.cv-tag{font-size:.85rem;font-weight:700;color:var(--tk);letter-spacing:.1em;margin-bottom:14px}
+.cv-h1{font-family:'Frank Ruhl Libre',serif;font-size:min(14vw,72px);font-weight:900;line-height:1.05;color:#fff;margin-bottom:14px}
+.cv-h1 em{color:var(--tk);font-style:normal;display:block}
+.cv-sub{font-size:1.18rem;color:rgba(255,255,255,.68);line-height:1.88;margin-bottom:32px;max-width:320px}
+.cv-rule{width:48px;height:3px;background:linear-gradient(90deg,var(--t),var(--tk));border-radius:2px;margin-bottom:28px}
+.cv-bot{padding:0 26px 52px;position:relative;z-index:1}
+
+/* ── ROLE PICKER ── */
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.role-btn{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:20px;padding:20px 14px;cursor:pointer;text-align:center;transition:all .22s;backdrop-filter:blur(4px)}
+.role-btn:active{transform:scale(.97)}
+.role-btn.sel{border-color:var(--tk);background:rgba(147,197,253,.15);box-shadow:0 4px 18px rgba(147,197,253,.2)}
+.rb-ico{font-size:2.4rem;display:block;margin-bottom:8px}
+.rb-n{font-size:1.1rem;font-weight:700;color:#fff;display:block;margin-bottom:2px}
+.rb-d{font-size:.9rem;color:rgba(255,255,255,.55);line-height:1.4}
+.role-btn.sel .rb-n{color:var(--tk)}
+
+/* ── BUTTONS ── */
+.btn{display:flex;align-items:center;justify-content:center;padding:18px 24px;border-radius:50px;border:none;cursor:pointer;font-family:'Frank Ruhl Libre',serif;font-size:1.25rem;font-weight:700;width:100%;transition:transform .12s,box-shadow .18s;letter-spacing:.02em}
+.btn:active{transform:scale(.97)}
+.btn-t{background:linear-gradient(135deg,var(--t),var(--td));color:#fff;box-shadow:0 6px 24px rgba(10,181,170,.3)}
+.btn-p{background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;box-shadow:0 6px 24px rgba(232,85,154,.28)}
+.btn-kd{background:var(--kd);color:#fff;box-shadow:0 6px 22px rgba(30,58,95,.25)}
+.btn-ghost{background:transparent;color:var(--td);border:2px solid var(--border)}
+
+/* ── NAV ── */
+.nav{padding:16px 22px;display:flex;align-items:center;justify-content:space-between;background:rgba(234,245,251,.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--border)}
+.nav-back{background:none;border:none;color:var(--ink3);font-family:'Heebo',sans-serif;font-size:1rem;cursor:pointer}
+.nav-role{font-size:.85rem;font-weight:700;color:var(--t)}
+
+/* ── STEP INDICATOR ── */
+.steps{display:flex;gap:0;padding:0 22px 16px}
+.step-dot{display:flex;align-items:center;flex:1}
+.sd-num{width:32px;height:32px;border-radius:50%;background:var(--border);color:var(--ink3);display:flex;align-items:center;justify-content:center;font-size:.88rem;font-weight:700;flex-shrink:0;transition:all .3s}
+.sd-num.done{background:var(--td);color:#fff}
+.sd-num.cur{background:var(--p);color:#fff}
+.sd-line{flex:1;height:2px;background:var(--border);transition:background .3s}
+.sd-line.done{background:var(--td)}
+
+/* ── LABELS / TYPE ── */
+.lbl{font-size:.9rem;font-weight:700;color:var(--t);letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.h2{font-family:'Frank Ruhl Libre',serif;font-size:2.3rem;font-weight:700;color:var(--kd);margin-bottom:10px;line-height:1.2}
+.body{font-size:1.18rem;line-height:1.9;color:var(--ink2);margin-bottom:14px}
+.pad{padding:24px 22px 0}
+
+/* ── INFO CARDS ── */
+.info-card{background:var(--paper);border-radius:20px;border:1.5px solid var(--border);padding:20px;margin:0 22px 12px;box-shadow:0 2px 14px rgba(10,181,170,.07);display:flex;gap:14px;align-items:flex-start}
+.ic-ico{font-size:2rem;flex-shrink:0;width:44px;text-align:center}
+.ic-title{font-size:1.1rem;font-weight:700;color:var(--kd);margin-bottom:5px;line-height:1.3}
+.ic-body{font-size:1rem;line-height:1.75;color:var(--ink2)}
+.info-card.t{border-color:rgba(10,181,170,.25);background:rgba(10,181,170,.05)}
+.info-card.p{border-color:rgba(232,85,154,.22);background:rgba(232,85,154,.04)}
+.info-card.kd{border-color:rgba(30,58,95,.2);background:rgba(30,58,95,.04)}
+
+/* ── WARNING CARD ── */
+.warn-card{background:rgba(232,85,154,.07);border:1.5px solid rgba(232,85,154,.2);border-radius:16px;padding:18px;margin:0 22px 14px;border-right:4px solid var(--p)}
+.wc-lbl{font-size:.8rem;font-weight:700;color:var(--pd);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.wc-text{font-size:1rem;line-height:1.75;color:var(--ink2)}
+
+/* ── NARR ── */
+.narr{margin:0 22px 16px;border-radius:22px;background:linear-gradient(140deg,var(--kd) 0%,#0a3850 100%);padding:24px 22px;box-shadow:0 4px 24px rgba(30,58,95,.18)}
+.narr-ico{font-size:1.8rem;margin-bottom:10px;display:block}
+.narr p{font-family:'Frank Ruhl Libre',serif;font-size:1.15rem;font-style:italic;color:rgba(255,255,255,.88);line-height:1.9}
+.narr strong{color:var(--tk);font-style:normal}
+
+/* ── ACCORDION ── */
+.acc{margin:0 22px 10px;border-radius:16px;border:1.5px solid var(--border);background:var(--paper);overflow:hidden}
+.acc-head{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background .2s}
+.acc-head:active{background:rgba(10,181,170,.05)}
+.acc-title{font-size:1.12rem;font-weight:700;color:var(--kd);display:flex;align-items:center;gap:10px}
+.acc-ico{font-size:1.3rem}
+.acc-arrow{font-size:.9rem;color:var(--ink3);transition:transform .25s}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.acc-body.open{max-height:400px}
+.acc-inner{padding:0 18px 18px;font-size:1.02rem;line-height:1.8;color:var(--ink2);border-top:1px solid var(--border)}
+
+/* ── 10-MIN CHAT ── */
+.chat-box{margin:0 22px 16px;border-radius:20px;background:linear-gradient(135deg,var(--t) 0%,var(--kd) 100%);padding:24px;box-shadow:0 6px 26px rgba(10,181,170,.25)}
+.chat-lbl{font-size:.78rem;font-weight:700;color:rgba(255,255,255,.5);letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+.chat-title{font-family:'Frank Ruhl Libre',serif;font-size:1.6rem;font-weight:700;color:#fff;margin-bottom:6px}
+.chat-sub{font-size:1rem;color:rgba(255,255,255,.65);margin-bottom:16px;line-height:1.7}
+.chat-steps{display:flex;flex-direction:column;gap:8px}
+.chat-step{background:rgba(255,255,255,.1);border-radius:12px;padding:14px;display:flex;gap:12px;align-items:flex-start;border:1px solid rgba(255,255,255,.12)}
+.cs-num{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.88rem;font-weight:700;flex-shrink:0}
+.cs-text{font-size:.98rem;color:rgba(255,255,255,.88);line-height:1.7}
+.cs-text strong{color:#fff}
+
+/* ── CHECKLIST ── */
+.checklist{margin:0 22px 14px}
+.cl-item{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .2s}
+.cl-item:last-child{border-bottom:none}
+.cl-item.done .cl-check{background:var(--t);border-color:var(--t);color:#fff}
+.cl-item.done .cl-text{color:var(--td);text-decoration:line-through;opacity:.65}
+.cl-check{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.9rem;color:transparent;transition:all .2s}
+.cl-text{font-size:1.05rem;line-height:1.7;color:var(--ink2);flex:1}
+
+/* ── FINAL ── */
+.final-hero{background:linear-gradient(150deg,var(--td) 0%,var(--kd) 100%);padding:48px 26px;text-align:center;position:relative;overflow:hidden}
+.fh-blob{position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(147,197,253,.12) 0%,transparent 65%)}
+.fh-blob2{position:absolute;bottom:-30px;left:-30px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(232,85,154,.1) 0%,transparent 65%)}
+.fh-lbl{font-size:.72rem;font-weight:700;color:rgba(147,197,253,.5);letter-spacing:.2em;text-transform:uppercase;margin-bottom:18px;position:relative;z-index:1}
+.fh-emoji{font-size:4rem;display:block;margin-bottom:14px;position:relative;z-index:1}
+.fh-title{font-family:'Frank Ruhl Libre',serif;font-size:2.4rem;font-weight:700;color:#fff;line-height:1.2;margin-bottom:10px;position:relative;z-index:1}
+.fh-sub{font-size:1.1rem;color:rgba(255,255,255,.68);line-height:1.85;max-width:300px;margin:0 auto 24px;position:relative;z-index:1}
+.hl-box{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:18px;position:relative;z-index:1}
+.hl-n{font-family:'Frank Ruhl Libre',serif;font-size:2.8rem;font-weight:700;color:#fff;letter-spacing:.05em}
+.hl-s{font-size:.9rem;color:rgba(255,255,255,.5);margin-top:4px}
+
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.u{animation:up .5s ease both}
+</style>
+</head>
+<body>
+
+<!-- כריכה -->
+<div id="s0" class="sc on">
+<div class="cover">
+  <div class="cv-blob1"></div><div class="cv-blob2"></div>
+  <div class="cv-top"><div class="cv-org">הקואליציה הישראלית לטראומה</div></div>
+  <div class="cv-mid">
+    <div class="cv-tag u">מדריך לשני הצדדים</div>
+    <h1 class="cv-h1 u"><em>כשחוזרים.</em></h1>
+    <div class="cv-rule"></div>
+    <p class="cv-sub u">החזרה קשה לפעמים יותר מהיציאה. מדריך שלבי — לחוזר/ת ולמשפחה.</p>
+    <div class="role-grid u" id="role-grid">
+      <div class="role-btn" onclick="pickRole(this,'soldier')"><span class="rb-ico">🪖</span><span class="rb-n">אני החוזר/ת</span><span class="rb-d">חזרתי הביתה</span></div>
+      <div class="role-btn" onclick="pickRole(this,'family')"><span class="rb-ico">🏠</span><span class="rb-n">אני המשפחה</span><span class="rb-d">הם חזרו</span></div>
+    </div>
+  </div>
+  <div class="cv-bot">
+    <button class="btn btn-t u" id="go-btn" onclick="go(1)" style="opacity:.4;pointer-events:none">מתחילים &#8592;</button>
+  </div>
+</div>
+</div>
+
+<!-- SOLDIER: S1 — מה לצפות -->
+<div id="s1" class="sc">
+  <div class="nav"><button class="nav-back" onclick="go(0)">בחזרה &#8594;</button><span class="nav-role" id="nav-role1"></span></div>
+  <div class="steps" id="steps1"></div>
+  <div class="pad">
+    <div class="lbl">שלב א׳</div>
+    <div class="h2" id="s1-title"></div>
+    <p class="body" id="s1-sub"></p>
+  </div>
+  <div id="s1-cards"></div>
+  <div style="padding:0 22px"><button class="btn btn-t" onclick="go(2)">הבא &#8592;</button></div>
+</div>
+
+<!-- S2 — מה לא לדרוש -->
+<div id="s2" class="sc">
+  <div class="nav"><button class="nav-back" onclick="go(1)">בחזרה &#8594;</button><span class="nav-role" id="nav-role2"></span></div>
+  <div class="steps" id="steps2"></div>
+  <div class="pad">
+    <div class="lbl">שלב ב׳</div>
+    <div class="h2" id="s2-title"></div>
+    <p class="body" id="s2-sub"></p>
+  </div>
+  <div id="s2-cards"></div>
+  <div style="padding:0 22px"><button class="btn btn-t" onclick="go(3)">הבא &#8592;</button></div>
+</div>
+
+<!-- S3 — שיחת 10 הדקות -->
+<div id="s3" class="sc">
+  <div class="nav"><button class="nav-back" onclick="go(2)">בחזרה &#8594;</button><span class="nav-role" id="nav-role3"></span></div>
+  <div class="steps" id="steps3"></div>
+  <div class="pad" style="margin-bottom:18px">
+    <div class="lbl">שלב ג׳ — כלי מרכזי</div>
+    <div class="h2">שיחת 10 הדקות</div>
+    <p class="body">כלי אחד שעוזר יותר מכל שיחה ארוכה. אפשר לעשות אותו ביום הראשון.</p>
+  </div>
+  <div class="chat-box">
+    <div class="chat-lbl">פרוטוקול שיחה</div>
+    <div class="chat-title">10 דקות — 3 שלבים</div>
+    <div class="chat-sub">שב/שבי ביחד. טלפונים בצד. אין "הזדמנות" — יש נוכחות.</div>
+    <div class="chat-steps">
+      <div class="chat-step"><div class="cs-num">1</div><div class="cs-text"><strong>דקה 1–3:</strong> כל אחד/ת אומר/ת דבר אחד שהיה קשה. לא להגיב — רק להקשיב.</div></div>
+      <div class="chat-step"><div class="cs-num">2</div><div class="cs-text"><strong>דקה 4–7:</strong> כל אחד/ת אומר/ת דבר אחד שגאה/ה בו/בה מהתקופה. גם קטן.</div></div>
+      <div class="chat-step"><div class="cs-num">3</div><div class="cs-text"><strong>דקה 8–10:</strong> ביחד קובעים: "מה אנחנו עושים מחר — דבר אחד קטן יחד?"</div></div>
+    </div>
+  </div>
+  <div id="s3-accordion"></div>
+  <div style="padding:4px 22px"><button class="btn btn-p" onclick="go(4)">שלב אחרון &#8592;</button></div>
+</div>
+
+<!-- S4 — רשימת פעולות -->
+<div id="s4" class="sc">
+  <div class="nav"><button class="nav-back" onclick="go(3)">בחזרה &#8594;</button><span class="nav-role" id="nav-role4"></span></div>
+  <div class="steps" id="steps4"></div>
+  <div class="pad" style="margin-bottom:16px">
+    <div class="lbl">שלב ד׳ — סיכום</div>
+    <div class="h2" id="s4-title"></div>
+    <p class="body" id="s4-sub"></p>
+  </div>
+  <div class="checklist" id="s4-checklist"></div>
+  <div style="padding:0 22px"><button class="btn btn-kd" onclick="go(5)">סיום &#8592;</button></div>
+</div>
+
+<!-- סיום -->
+<div id="s5" class="sc">
+  <div class="final-hero">
+    <div class="fh-blob"></div><div class="fh-blob2"></div>
+    <span class="fh-emoji u">🏠</span>
+    <div class="fh-lbl">✦ &nbsp; חזרה הביתה &nbsp; ✦</div>
+    <div class="fh-title u">ביחד שוב.</div>
+    <p class="fh-sub u">החזרה היא תהליך — לא אירוע. תנו לה זמן, סבלנות, ואהבה.</p>
+    <div class="hl-box">
+      <div class="hl-n">5486*</div>
+      <div class="hl-s">מרכז חוסן ארצי — הקואליציה הישראלית לטראומה</div>
+    </div>
+  </div>
+  <div style="padding:20px 22px 8px;background:linear-gradient(155deg,var(--bg1),var(--bg2))">
+    <button class="btn btn-ghost" onclick="go(0)">&#8635; למסך הפתיחה</button>
+  </div>
+</div>
+
+<script>
+var TOTAL=4, selRole='';
+
+var CONTENT = {
+  soldier: {
+    label:'🪖 אני החוזר/ת',
+    s1:{
+      title:'מה לצפות — לך/לך',
+      sub:'ימים ראשונים אחרי שירות הם מורכבים. זה נורמלי לגמרי.',
+      cards:[
+        {ico:'😶',t:'true',title:'אולי תרגיש/י מנותק/ת',body:'גוף חזר — ראש עדיין בשטח. לפעמים לוקח ימים עד שהמוח "מבין" שזה הסתיים.'},
+        {ico:'🔊',t:'t',title:'רגישות לרעשים ושינויים',body:'הגוף היה בכוננות — הוא לא מכבה את זה מיידית. זה יעבור, בהדרגה.'},
+        {ico:'🤐',t:'kd',title:'אולי לא תרצה/י לדבר',body:'לא חייב/ת לספר הכל ביום הראשון. "אני כאן — אני צריך/ה קצת זמן" — זה מספיק.'},
+        {ico:'💙',t:'p',title:'הבית השתנה קצת',body:'המשפחה ניהלה לבד. יש שינויים קטנים. זה לא ביקורת עליך — זו אדפטציה.'}
+      ]
+    },
+    s2:{
+      title:'מה לא לדרוש — ממך',
+      sub:'לפעמים אנחנו קשים עם עצמנו יותר מדי. כמה דברים שאפשר לוותר עליהם.',
+      cards:[
+        {ico:'🚫',t:'warn',title:'לא חייב/ת "לחזור לנורמל" מיד',body:'חזרה היא תהליך של ימים ושבועות. קבע/י קצב שמתאים לך.'},
+        {ico:'🚫',t:'warn',title:'לא חייב/ת לספר הכל',body:'חלק מהחוויות שלך שייכות לך. אין חובה לשתף מה שלא בשל לשיתוף.'},
+        {ico:'🚫',t:'warn',title:'לא חייב/ת להיות "בסדר"',body:'גם אחרי חזרה — מותר להרגיש כבד/ה, עייפ/ה, מבולבל/ת. זה חלק מהתהליך.'}
+      ]
+    },
+    s4:{
+      title:'הצעדים הבאים שלך',
+      sub:'כמה דברים קטנים שיכולים לעזור בימים הראשונים:',
+      list:[
+        'תן/י לעצמך יום אחד בלי תוכניות — גוף ונפש צריכים ריקון',
+        'אמור/י לבן/בת הזוג: "אני כאן — עדיין מסתגל/ת"',
+        'קבע/י שיחת 10 דקות עם המשפחה (ראה/י שלב ג׳)',
+        'שמור/י על שגרת שינה — גם אם קשה',
+        'פנה/ה למישהו אם הכובד לא עובר אחרי שבוע'
+      ]
+    },
+    accordion:[
+      {title:'כשהמשפחה "לא מבינה"',body:'לא אמורים להבין — לא חוו. זה לא כשלון שלהם. "אני לא מצפה שתבינו — אני צריך/ה שתהיו איתי" — זה מספיק.'},
+      {title:'כשרוצים לעזור יותר מדי',body:'הם מתגעגעים ורוצים לפצות. "אני אוהב/ת אתכם — תנו לי קצת מרחב" — זה בסדר לגמרי לבקש.'}
+    ]
+  },
+  family: {
+    label:'🏠 אני המשפחה',
+    s1:{
+      title:'מה לצפות — מהם',
+      sub:'החוזר/ת עשוי/ה להיות שונה מעט. זה נורמלי — וזה עובר.',
+      cards:[
+        {ico:'🤐',t:'t',title:'אולי לא ידברו הרבה',body:'זה לא אומר שמשהו רע. אנשים שחזרים מצריכים לפעמים כמה ימים של שקט. אל תדחפו.'},
+        {ico:'😤',t:'t',title:'אולי יהיו עצבניים',body:'מערכת עצבים שהייתה בכוננות — לא מורגעת מיד. זה לא כעס עליכם. זה תהליך.'},
+        {ico:'👀',t:'kd',title:'אולי יסתכלו אחרת',body:'חוו דברים שאתם לא ראיתם. לפעמים נדרש זמן להתרגל לשגרה. תנו זמן.'},
+        {ico:'💤',t:'p',title:'צורך במנוחה ושקט',body:'הגוף עייף עמוק. הרשו להם לישון, לשבת, לא לעשות כלום — גם אם זה נראה מוזר.'}
+      ]
+    },
+    s2:{
+      title:'מה לא לדרוש — מהם',
+      sub:'כמה דברים שמתוך אהבה עלולים להקשות — כדאי להכיר.',
+      cards:[
+        {ico:'🚫',t:'warn',title:'אל תדרשו שיחה מיד',body:'"ספר לי הכל!" — יכול להרתיע. "אני כאן כשתרצה/י" — הרבה יותר קל לשמוע.'},
+        {ico:'🚫',t:'warn',title:'אל תצפו לנורמל מיד',body:'הבית שלכם התנהל בצורה מסוימת — הם חזרו לסדר אחר. תנו זמן לכיוון.'},
+        {ico:'🚫',t:'warn',title:'אל תעמיסו בעדכונים',body:'יום ראשון — לא זמן ל"ואז היה..." ו"ואל תשכח שצריך...". יום שקט קודם.'}
+      ]
+    },
+    s4:{
+      title:'הצעדים הבאים שלכם',
+      sub:'כמה דברים שיכולים לעזור להחזרה להרגיש קלה יותר:',
+      list:[
+        'בואו/י עם חיבוק — ושתקו/י. לא צריך מילים ביום הראשון',
+        'הכינו/י אוכל שהם אוהבים — בלי אירוע גדול',
+        'קבעו שיחת 10 דקות (ראה/י שלב ג׳) — עם טלפונים בצד',
+        'אמרו "אני שמח/ה שאתה/את כאן. אין צורך בשום דבר עכשיו"',
+        'תנו מרחב — ו"אני כאן כשתרצה/י" בלי לחץ'
+      ]
+    },
+    accordion:[
+      {title:'כשנראה שהוא/היא לא שמח/ה',body:'זה לא אומר שמצטערים על החזרה. לפעמים ריקון מגיע לפני שמחה. תנו זמן — ואמרו "אני כאן".'},
+      {title:'כשאתם מרגישים שנדחים',body:'קשה לראות אדם אהוב שרוצה שקט. "אני מבין/ה שאתה/את צריך/ה זמן — אני כאן" — זה עוזר מאוד לשניכם.'}
+    ]
+  }
+};
+
+function pickRole(el,r){
+  document.querySelectorAll('.role-btn').forEach(function(b){b.classList.remove('sel');});
+  el.classList.add('sel'); selRole=r;
+  var btn=document.getElementById('go-btn');
+  if(btn){btn.style.opacity='1';btn.style.pointerEvents='auto';}
+}
+
+function go(n){
+  document.querySelectorAll('.sc').forEach(function(s){s.classList.remove('on');});
+  var el=document.getElementById('s'+n); if(el) el.classList.add('on');
+  window.scrollTo(0,0);
+  if(n>=1&&n<=4) buildStep(n);
+}
+
+function buildStep(n){
+  var C=CONTENT[selRole]; if(!C) return;
+  var lbl=C.label;
+  ['nav-role1','nav-role2','nav-role3','nav-role4'].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.textContent=lbl;
+  });
+  buildStepDots(n);
+
+  if(n===1){
+    setText('s1-title',C.s1.title);
+    setText('s1-sub',C.s1.sub);
+    buildCards('s1-cards',C.s1.cards);
+  }
+  if(n===2){
+    setText('s2-title',C.s2.title);
+    setText('s2-sub',C.s2.sub);
+    buildCards('s2-cards',C.s2.cards);
+  }
+  if(n===3) buildAccordion('s3-accordion',C.accordion);
+  if(n===4){
+    setText('s4-title',C.s4.title);
+    setText('s4-sub',C.s4.sub);
+    buildChecklist('s4-checklist',C.s4.list);
+  }
+}
+
+function setText(id,txt){
+  var el=document.getElementById(id); if(el) el.textContent=txt;
+}
+
+function buildStepDots(cur){
+  ['steps1','steps2','steps3','steps4'].forEach(function(id,si){
+    var el=document.getElementById(id); if(!el) return;
+    var h='';
+    for(var i=0;i<TOTAL;i++){
+      var cls=i<cur-1?'done':i===cur-1?'cur':'';
+      h+='<div class="step-dot"><div class="sd-num '+cls+'">'+(i+1)+'</div>';
+      if(i<TOTAL-1) h+='<div class="sd-line'+(i<cur-1?' done':'')+'"></div>';
+      h+='</div>';
+    }
+    el.innerHTML=h;
+  });
+}
+
+function buildCards(id,cards){
+  var c=document.getElementById(id); if(!c) return;
+  c.innerHTML=cards.map(function(card){
+    var cls='info-card'+(card.t==='warn'?' p':card.t==='t'?' t':card.t==='p'?' p':' kd');
+    return '<div class="'+cls+'">'
+      +'<div class="ic-ico">'+card.ico+'</div>'
+      +'<div><div class="ic-title">'+card.title+'</div>'
+      +'<div class="ic-body">'+card.body+'</div></div></div>';
+  }).join('');
+}
+
+function buildAccordion(id,items){
+  var c=document.getElementById(id); if(!c) return;
+  c.innerHTML=items.map(function(item,i){
+    return '<div class="acc">'
+      +'<div class="acc-head" onclick="toggleAcc(this)">'
+      +'<div class="acc-title"><span class="acc-ico">💬</span>'+item.title+'</div>'
+      +'<span class="acc-arrow">▼</span>'
+      +'</div>'
+      +'<div class="acc-body"><div class="acc-inner">'+item.body+'</div></div>'
+      +'</div>';
+  }).join('');
+}
+
+function toggleAcc(head){
+  var body=head.nextElementSibling;
+  var arrow=head.querySelector('.acc-arrow');
+  var isOpen=body.classList.contains('open');
+  body.classList.toggle('open',!isOpen);
+  if(arrow) arrow.style.transform=isOpen?'':'rotate(180deg)';
+}
+
+var doneItems={};
+function buildChecklist(id,items){
+  doneItems={};
+  var c=document.getElementById(id); if(!c) return;
+  c.innerHTML=items.map(function(item,i){
+    return '<div class="cl-item" id="cli'+i+'" onclick="toggleCL('+i+')">'
+      +'<div class="cl-check">✓</div>'
+      +'<div class="cl-text">'+item+'</div>'
+      +'</div>';
+  }).join('');
+}
+
+function toggleCL(i){
+  doneItems[i]=!doneItems[i];
+  var el=document.getElementById('cli'+i);
+  if(el) el.classList.toggle('done',!!doneItems[i]);
+}
+</script>
+</body>
+</html>
